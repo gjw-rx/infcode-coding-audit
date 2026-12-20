@@ -22,4 +22,9 @@ public class AccountRiskLevelMaintenanceCommandHandler
     public AccountRiskLevelMaintenanceResponse handle(Command<AccountRiskLevelMaintenanceRequest> command) {
         return maintenanceService.maintain(command.getPayload());
     }
+
+    public void test(){
+        return 0;
+    }
 }
+
