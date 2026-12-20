@@ -48,6 +48,12 @@ class StreamUtilTest {
     }
 
     @Test
+    void foldLeftUsesNonZeroSeed() {
+        Integer result = Stream.of(2, 3).collect(StreamUtil.foldLeft(10, Integer::sum));
+        assertEquals(15, result);
+    }
+
+    @Test
     void foldLeftPreservesOrder() {
         List<String> input = List.of("a", "b", "c");
 

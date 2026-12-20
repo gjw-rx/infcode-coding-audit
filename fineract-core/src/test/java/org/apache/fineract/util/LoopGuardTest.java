@@ -131,4 +131,17 @@ public class LoopGuardTest {
 
         Assertions.assertEquals(0, counter.get(), "While loop should skip execution if condition is false");
     }
+
+    @Test
+    void testSafeWhileLoopThrowsWhenMaxIterationsIsZero() {
+        TestContext context = new TestContext();
+
+        Predicate<TestContext> condition = ctx -> true;
+        LoopGuard.LoopBody<TestContext> body = ctx -> ctx.iteration++;
+
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> LoopGuard.runSafeWhileLoop(0, context, condition, body));
+
+        Assertions.assertEquals(0, context.iteration, "While loop body should not execute when maxIterations is 0");
+    }
 }
