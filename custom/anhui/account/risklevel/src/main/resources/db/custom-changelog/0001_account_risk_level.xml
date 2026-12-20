@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Licensed to the Apache Software Foundation (ASF) under one
+    or more contributor license agreements. See the NOTICE file
+    distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file
+    to you under the Apache License, Version 2.0 (the
+    "License"); you may not use this file except in compliance
+    with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing,
+    software distributed under the License is distributed on an
+    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+    KIND, either express or implied. See the License for the
+    specific language governing permissions and limitations
+    under the License.
+
+-->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
+    <changeSet author="anhui" id="account-risk-1">
+        <comment>活期子账户事实表（实际核心可替换为对核心账户表的查询适配器）</comment>
+        <createTable tableName="anhui_account_risk_account">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="account_no" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(8)"/>
+            <column name="account_sub_no" type="VARCHAR(32)"/>
+            <column name="product_type_code" type="VARCHAR(32)"/>
+            <column defaultValueBoolean="true" name="active" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueBoolean="true" name="demand_deposit" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ownership" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_class" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueBoolean="false" name="card_passbook_combined" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueBoolean="false" name="supplementary_card" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="legal_entity_id" type="VARCHAR(64)"/>
+            <column name="institution_id" type="VARCHAR(64)"/>
+        </createTable>
+        <createIndex indexName="idx_anhui_risk_account_account_no" tableName="anhui_account_risk_account">
+            <column name="account_no"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="anhui" id="account-risk-2">
+        <comment>账户风险等级档案表</comment>
+        <createTable tableName="anhui_account_risk_profile">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="account_no" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(8)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_sub_no" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_type_code" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_risk_level_code" type="VARCHAR(8)"/>
+            <column name="base_risk_reason_code" type="VARCHAR(8)"/>
+            <column name="base_reason_description" type="VARCHAR(500)"/>
+            <column name="current_risk_level_code" type="VARCHAR(8)"/>
+            <column name="current_risk_reason_code" type="VARCHAR(8)"/>
+            <column name="current_reason_description" type="VARCHAR(500)"/>
+            <column defaultValueBoolean="false" name="temporary_adjustment" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="temporary_expiry_date" type="DATE"/>
+            <column defaultValueNumeric="0" name="current_risk_limit_amount" type="DECIMAL(19, 6)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="accumulated_risk_amount" type="DECIMAL(19, 6)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueBoolean="false" name="protective_stop_active" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_channel" type="VARCHAR(64)"/>
+            <column name="last_updated_by" type="VARCHAR(100)"/>
+            <column name="last_updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint columnNames="account_no, currency_code, account_sub_no, product_type_code"
+                             constraintName="uk_anhui_risk_profile_identity" tableName="anhui_account_risk_profile"/>
+    </changeSet>
+
+    <changeSet author="anhui" id="account-risk-3">
+        <comment>账户风险等级变更登记表</comment>
+        <createTable tableName="anhui_account_risk_history">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="account_no" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(8)"/>
+            <column name="account_sub_no" type="VARCHAR(32)"/>
+            <column name="product_type_code" type="VARCHAR(32)"/>
+            <column name="change_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="before_risk_level_code" type="VARCHAR(8)"/>
+            <column name="before_risk_reason_code" type="VARCHAR(8)"/>
+            <column name="before_reason_description" type="VARCHAR(500)"/>
+            <column defaultValueBoolean="false" name="before_temporary_adjustment" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="before_temporary_expiry_date" type="DATE"/>
+            <column defaultValueNumeric="0" name="before_risk_limit_amount" type="DECIMAL(19, 6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="after_risk_level_code" type="VARCHAR(8)"/>
+            <column name="after_risk_reason_code" type="VARCHAR(8)"/>
+            <column name="after_reason_description" type="VARCHAR(500)"/>
+            <column defaultValueBoolean="false" name="after_temporary_adjustment" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="after_temporary_expiry_date" type="DATE"/>
+            <column defaultValueNumeric="0" name="after_risk_limit_amount" type="DECIMAL(19, 6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="channel" type="VARCHAR(64)"/>
+            <column name="operator" type="VARCHAR(100)"/>
+            <column name="business_date" type="DATE"/>
+            <column name="changed_at" type="TIMESTAMP"/>
+        </createTable>
+        <createIndex indexName="idx_anhui_risk_history_account_no" tableName="anhui_account_risk_history">
+            <column name="account_no"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="anhui" id="account-risk-4">
+        <comment>风险等级对应账户风险限额配置表</comment>
+        <createTable tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" type="VARCHAR(8)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="limit_amount" type="DECIMAL(19, 6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(200)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="anhui" id="account-risk-5">
+        <comment>风险等级限额默认配置（实际投产按业务参数表取值）</comment>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="01"/>
+            <column name="limit_amount" valueNumeric="1000"/>
+            <column name="description" value="高风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="02"/>
+            <column name="limit_amount" valueNumeric="5000"/>
+            <column name="description" value="次高风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="03"/>
+            <column name="limit_amount" valueNumeric="10000"/>
+            <column name="description" value="中风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="04"/>
+            <column name="limit_amount" valueNumeric="20000"/>
+            <column name="description" value="较低风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="05"/>
+            <column name="limit_amount" valueNumeric="50000"/>
+            <column name="description" value="低风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="10"/>
+            <column name="limit_amount" valueNumeric="0"/>
+            <column name="description" value="高危风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="20"/>
+            <column name="limit_amount" valueNumeric="4000"/>
+            <column name="description" value="次高一风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="21"/>
+            <column name="limit_amount" valueNumeric="3500"/>
+            <column name="description" value="次高二风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="22"/>
+            <column name="limit_amount" valueNumeric="3000"/>
+            <column name="description" value="次高三风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="30"/>
+            <column name="limit_amount" valueNumeric="9000"/>
+            <column name="description" value="中一风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="31"/>
+            <column name="limit_amount" valueNumeric="8000"/>
+            <column name="description" value="中二风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="32"/>
+            <column name="limit_amount" valueNumeric="7000"/>
+            <column name="description" value="中三风险限额"/>
+        </insert>
+        <insert tableName="anhui_risk_level_limit">
+            <column name="risk_level_code" value="33"/>
+            <column name="limit_amount" valueNumeric="6000"/>
+            <column name="description" value="中四风险限额"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
