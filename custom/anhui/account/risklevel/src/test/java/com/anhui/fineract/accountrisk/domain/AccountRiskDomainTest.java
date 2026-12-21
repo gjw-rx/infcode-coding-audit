@@ -70,4 +70,22 @@ class AccountRiskDomainTest {
         assertThat(AccountRiskChannel.resolve("未知渠道")).isEqualTo(AccountRiskChannel.OTHER);
         assertThat(AccountRiskChannel.resolve(null)).isEqualTo(AccountRiskChannel.OTHER);
     }
+
+    @Test
+    void transactionScenarioFromValueResolvesNameLabelAndAliases() {
+        assertThat(AccountRiskTransactionScenario.fromValue("  mobile_Banking_Transfer  "))
+                .contains(AccountRiskTransactionScenario.MOBILE_BANKING_TRANSFER);
+        assertThat(AccountRiskTransactionScenario.fromValue(" 手机银行转账 ").orElseThrow().getLabel())
+                .isEqualTo("手机银行转账");
+        assertThat(AccountRiskTransactionScenario.fromValue("ATM")).contains(AccountRiskTransactionScenario.ATM_TRANSFER);
+        assertThat(AccountRiskTransactionScenario.fromValue("PUBLIC_UTILITY"))
+                .contains(AccountRiskTransactionScenario.UTILITY_PAYMENT);
+    }
+
+    @Test
+    void transactionScenarioFromValueReturnsEmptyForBlankAndUnknown() {
+        assertThat(AccountRiskTransactionScenario.fromValue(null)).isEmpty();
+        assertThat(AccountRiskTransactionScenario.fromValue("   ")).isEmpty();
+        assertThat(AccountRiskTransactionScenario.fromValue("UNKNOWN_SCENARIO")).isEmpty();
+    }
 }
