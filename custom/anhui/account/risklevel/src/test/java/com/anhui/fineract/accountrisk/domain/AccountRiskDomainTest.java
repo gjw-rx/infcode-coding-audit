@@ -90,11 +90,31 @@ class AccountRiskDomainTest {
     }
 
     @Test
+    void channelNumericAliasesResolveAndAllowWarningModelRestriction() {
+        AccountRiskChannel frontEnd = AccountRiskChannel.resolve(" 20280 ");
+        assertThat(frontEnd).isEqualTo(AccountRiskChannel.COMPREHENSIVE_FRONT_END);
+        assertThat(frontEnd.isAllowedForWarningModelRestriction()).isTrue();
+
+        AccountRiskChannel mobileMarketing = AccountRiskChannel.resolve("031");
+        assertThat(mobileMarketing).isEqualTo(AccountRiskChannel.MOBILE_MARKETING);
+        assertThat(mobileMarketing.isAllowedForWarningModelRestriction()).isTrue();
+    }
+
+    @Test
+    void invalidChannelCodesCannotMaintainWarningModelResults() {
+        for (String code : new String[] { "31", "2028", " ", null }) {
+            AccountRiskChannel channel = AccountRiskChannel.resolve(code);
+            assertThat(channel).as("channel for <%s>", code).isEqualTo(AccountRiskChannel.OTHER);
+            assertThat(channel.isAllowedForWarningModelRestriction()).isFalse();
+        }
+    }
+
+    @Test
     void transactionScenarioFromValueResolvesNameLabelAndAliases() {
         assertThat(AccountRiskTransactionScenario.fromValue("  mobile_Banking_Transfer  "))
                 .contains(AccountRiskTransactionScenario.MOBILE_BANKING_TRANSFER);
-        assertThat(AccountRiskTransactionScenario.fromValue(" 手机银行转账 ").orElseThrow().getLabel())
-                .isEqualTo("手机银行转账");
+        assertThat(AccountRiskTransactionScenario.fromValue(" 手机银行转账 "))
+                .contains(AccountRiskTransactionScenario.MOBILE_BANKING_TRANSFER);
         assertThat(AccountRiskTransactionScenario.fromValue("ATM")).contains(AccountRiskTransactionScenario.ATM_TRANSFER);
         assertThat(AccountRiskTransactionScenario.fromValue("PUBLIC_UTILITY"))
                 .contains(AccountRiskTransactionScenario.UTILITY_PAYMENT);
