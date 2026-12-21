@@ -39,6 +39,24 @@ class AccountRiskDomainTest {
     }
 
     @Test
+    void riskCodesIgnoreOuterWhitespaceButKeepLeadingZeros() {
+        assertThat(AccountRiskLevelCode.fromCode(" 05 ")).contains(AccountRiskLevelCode.LOW);
+        assertThat(AccountRiskLevelCode.fromCode("5")).isEmpty();
+        assertThat(AccountRiskReasonCode.fromCode(" 97 ")).contains(AccountRiskReasonCode.VICTIM_PROTECTION);
+        assertThat(AccountRiskReasonCode.fromCode("097")).isEmpty();
+    }
+
+    @Test
+    void adjacentLevelsCrossCategoryBoundariesInBothDirections() {
+        AccountRiskLevelCode medium = AccountRiskLevelCode.MEDIUM_ONE;
+        AccountRiskLevelCode next = AccountRiskLevelCode.SECOND_HIGH_THREE;
+        assertThat(medium.isAdjacentTo(next)).isTrue();
+        assertThat(next.isAdjacentTo(medium)).isTrue();
+        assertThat(medium.isAdjacentTo(medium)).isFalse();
+        assertThat(medium.isAdjacentTo(null)).isFalse();
+    }
+
+    @Test
     void protectiveStopScenariosFollowRuleEight() {
         assertThat(AccountRiskTransactionScenario.MOBILE_BANKING_TRANSFER.isSubjectToProtectiveStop()).isTrue();
         assertThat(AccountRiskTransactionScenario.ONLINE_BANKING_TRANSFER.isSubjectToProtectiveStop()).isTrue();
